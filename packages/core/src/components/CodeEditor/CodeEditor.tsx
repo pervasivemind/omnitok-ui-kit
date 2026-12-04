@@ -67,6 +67,7 @@ const GRAMMAR_LOADERS: Record<string, () => Promise<unknown>> = {
   bash: () => import('prismjs/components/prism-bash'),
   yaml: () => import('prismjs/components/prism-yaml'),
   markdown: () => import('prismjs/components/prism-markdown'),
+  sql: () => import('prismjs/components/prism-sql'),
   jsx: () => import('prismjs/components/prism-jsx'),
   typescript: () => import('prismjs/components/prism-typescript'),
   // tsx depends on both jsx and typescript being registered first
@@ -89,6 +90,60 @@ function ensureGrammar(prism: PrismModule, language: string): Promise<unknown> {
     grammarPromises.set(language, p);
   }
   return p;
+}
+
+/**
+ * SQL has its own token for the clauses (SELECT, FROM, WHERE, …) so they stand
+ * apart from the other keywords (CASE, AS, AND, …). The grammar is derived once
+ * from Prism's `sql` and leaves it untouched: other code on the page that uses
+ * `Prism.languages.sql` sees the original.
+ *
+ * Prism tries the keys in order. A clause wins over a keyword; any name followed
+ * by "(" is a function unless it is a word that opens a parenthesis in SQL (IN,
+ * OVER, FILTER, AS, …); the word operators (AND, OR, NOT, IS, …) are keywords,
+ * so only symbols are left as operators.
+ */
+const SQL_CLAUSE =
+  /\b(?:SELECT|FROM|WHERE|GROUP\s+BY|ORDER\s+BY|HAVING|QUALIFY|WINDOW|LIMIT|OFFSET|WITH|UNION(?:\s+ALL)?|INTERSECT|EXCEPT|(?:(?:LEFT|RIGHT|FULL|INNER|CROSS|NATURAL|ASOF|POSITIONAL|SEMI|ANTI)\s+)?(?:OUTER\s+)?JOIN|ON|USING|VALUES)\b/i;
+const SQL_NOT_FUNCTION = [
+  'IN', 'OVER', 'FILTER', 'AS', 'VALUES', 'EXISTS', 'ANY', 'ALL', 'SOME', 'USING',
+  'ON', 'AND', 'OR', 'NOT', 'WHEN', 'THEN', 'ELSE', 'FROM', 'JOIN', 'WHERE',
+  'SELECT', 'WITH', 'WINDOW', 'INTO', 'TABLE', 'ROW', 'ROWS', 'PARTITION', 'BY',
+  'BETWEEN', 'LIKE', 'ILIKE', 'IS', 'UNION', 'INTERSECT', 'EXCEPT', 'LATERAL',
+  'RANGE', 'GROUPS', 'CASE', 'END', 'DISTINCT', 'QUALIFY', 'HAVING', 'LIMIT',
+].join('|');
+const SQL_FUNCTION = new RegExp(
+  String.raw`\b(?!(?:${SQL_NOT_FUNCTION})\b)[a-z_][a-z0-9_]*(?=\s*\()`,
+  'i'
+);
+const SQL_EXTRA_KEYWORDS =
+  /\b(?:FILTER|EXCLUDE|AND|BETWEEN|ILIKE|IN|IS|LIKE|NOT|OR|SIMILAR|GLOB)\b/i;
+const SQL_OPERATOR = /[-+*/=%^~]|&&?|\|\|?|!=?|<(?:=>?|<|>)?|>[>=]?|::?/;
+
+type Grammar = Record<string, unknown>;
+let sqlGrammarCache: { from: Grammar; grammar: Grammar } | null = null;
+function sqlGrammar(prism: PrismModule): Grammar | undefined {
+  const sql = prism.languages.sql as Grammar | undefined;
+  if (!sql) return undefined;
+  if (sqlGrammarCache?.from !== sql) {
+    sqlGrammarCache = {
+      from: sql,
+      grammar: {
+        comment: sql.comment,
+        variable: sql.variable,
+        string: sql.string,
+        identifier: sql.identifier,
+        clause: SQL_CLAUSE,
+        function: SQL_FUNCTION,
+        keyword: ([] as unknown[]).concat(sql.keyword, SQL_EXTRA_KEYWORDS),
+        boolean: sql.boolean,
+        number: sql.number,
+        operator: SQL_OPERATOR,
+        punctuation: sql.punctuation,
+      },
+    };
+  }
+  return sqlGrammarCache.grammar;
 }
 
 function escapeHtml(value: string): string {
@@ -202,7 +257,9 @@ export const CodeEditor = forwardRef<HTMLDivElement, CodeEditorProps>(
 
     const highlight = (code: string): string => {
       if (prism && grammarReady) {
-        const grammar = prism.languages[language] ?? prism.languages.javascript;
+        const grammar =
+          (language === 'sql' ? sqlGrammar(prism) : prism.languages[language]) ??
+          prism.languages.javascript;
         if (grammar) return prism.highlight(code, grammar, language);
       }
       // Until Prism + grammar resolve, render escaped plain text (no tokens).
@@ -296,6 +353,7 @@ export const CodeEditor = forwardRef<HTMLDivElement, CodeEditorProps>(
             ref={ref}
             aria-invalid={hasError || undefined}
             aria-describedby={describedBy}
+            data-language={language}
             className={cn(
               'omnitok-code-editor',
               'overflow-hidden rounded-[10px] border bg-white',
