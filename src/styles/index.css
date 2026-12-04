@@ -69,6 +69,8 @@
     --omni-code-string: #086049;
     --omni-code-function: #763894;
     --omni-code-regex: #94304C;
+    --omni-code-sql-function: #B45309;
+    --omni-code-clause-bg: #FDE7F0;
 
     /* Neutral Colors */
     --color-neutral-50: #F8F9FB;
@@ -256,6 +258,28 @@
   .omnitok-code-editor .token.function,
   .omnitok-code-editor .token.class-name {
     color: var(--omni-code-function);
+  }
+
+  /* SQL: clauses (SELECT, FROM, WHERE, …) stand apart from the other keywords
+     by weight and a soft background as well as by hue, so the difference
+     survives red-green colour blindness. Functions take amber because the
+     violet reads as the keyword violet under deuteranopia. accent-dark keeps
+     4.83:1 on the clause background. */
+  .omnitok-code-editor[data-language='sql'] .token.clause {
+    color: var(--color-accent-dark);
+    font-weight: 700;
+    background-color: var(--omni-code-clause-bg);
+    box-shadow: 0 0 0 2px var(--omni-code-clause-bg);
+    border-radius: 3px;
+  }
+
+  .omnitok-code-editor[data-language='sql'] .token.function {
+    color: var(--omni-code-sql-function);
+  }
+
+  .omnitok-code-editor[data-language='sql'] .token.number,
+  .omnitok-code-editor[data-language='sql'] .token.boolean {
+    color: var(--omni-code-regex);
   }
 
   .omnitok-code-editor .token.regex,
