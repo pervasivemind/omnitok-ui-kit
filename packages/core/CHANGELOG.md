@@ -4,6 +4,23 @@ The v3 line is published on the `pkg-v3` branch with a `v3.x.y` tag per
 release. The `pkg` branch (0.2.x) is unchanged and is what the other
 consumer repos still follow.
 
+## 3.2.6 (2026-12-04): SQL in `CodeEditor`, with the clauses apart
+
+- `language="sql"` loads Prism's SQL grammar. Before, `sql` was not in the
+  grammar map and the editor drew SQL with the JavaScript rules: only the
+  UPPERCASE words got a colour (Prism's "constant"), all the same magenta as
+  the numbers, and lowercase SQL got none.
+- SQL clauses (SELECT, FROM, WHERE, GROUP BY, ORDER BY, HAVING, QUALIFY,
+  WINDOW, JOIN, ON, WITH, UNION, LIMIT, VALUES) are a token of their own,
+  `clause`: dark magenta, bold, on a soft background. The other keywords stay
+  violet and semibold; functions are amber, numbers and NULL wine. Weight
+  carries the difference as well as hue, for red-green colour blindness
+  (Pablo, 2026-12-04, decision SQL1b).
+- The editor carries `data-language`; the SQL colours are scoped to
+  `[data-language='sql']`, so JSON, JavaScript and the rest look as before.
+- Prism's own `Prism.languages.sql` is not modified: the editor derives its
+  grammar from it.
+
 ## 3.2.5 (2026-11-11): Omnitok's wordmark in "Powered by"
 
 - The "POWERED BY omnitok" mark (`BrandHeader`, `LoginPage` hero) draws
