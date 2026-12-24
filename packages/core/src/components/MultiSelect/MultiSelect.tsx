@@ -245,6 +245,7 @@ export const MultiSelect = forwardRef<HTMLDivElement, MultiSelectProps>(
         disabled,
         isOpen,
         highlightedIndex,
+        filteredOptions,
         handleSelect,
         searchQuery,
         selectedValues,

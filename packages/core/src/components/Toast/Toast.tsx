@@ -1,6 +1,7 @@
 import { forwardRef, type HTMLAttributes, type ReactNode, useEffect, useState, createContext, useContext, useCallback } from 'react';
 import { AlertCircle, CheckCircle, Info, AlertTriangle, X } from 'lucide-react';
 import { cn } from '../../utils/cn';
+import { useI18n } from '../../i18n';
 
 export type ToastVariant = 'info' | 'success' | 'warning' | 'error';
 export type ToastPosition = 'top-right' | 'top-left' | 'bottom-right' | 'bottom-left' | 'top-center' | 'bottom-center';
@@ -38,6 +39,7 @@ const iconMap: Record<ToastVariant, typeof Info> = {
 
 export const Toast = forwardRef<HTMLDivElement, ToastProps>(
   ({ toast, onClose, className, ...props }, ref) => {
+    const { t } = useI18n();
     const [isVisible, setIsVisible] = useState(false);
     const Icon = iconMap[toast.variant];
 
@@ -84,7 +86,7 @@ export const Toast = forwardRef<HTMLDivElement, ToastProps>(
           type="button"
           onClick={handleClose}
           className="flex-shrink-0 p-1 -mr-1 rounded-md hover:bg-white/15 transition-colors"
-          aria-label="Dismiss"
+          aria-label={t('common.dismiss')}
         >
           <X aria-hidden="true" className="w-4 h-4" />
         </button>

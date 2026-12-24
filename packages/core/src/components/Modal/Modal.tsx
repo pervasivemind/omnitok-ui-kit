@@ -2,6 +2,7 @@ import { forwardRef, type HTMLAttributes, type ReactNode, useEffect, useCallback
 import { X } from 'lucide-react';
 import { cn } from '../../utils/cn';
 import { useFocusTrap } from '../../utils/useFocusTrap';
+import { useI18n } from '../../i18n';
 import { Button } from '../Button';
 
 export type ModalSize = 'sm' | 'md' | 'lg' | 'xl' | 'full';
@@ -58,6 +59,7 @@ export const Modal = forwardRef<HTMLDivElement, ModalProps>(
     },
     ref
   ) => {
+    const { t } = useI18n();
     // The content box is both the caller's ref and the focus trap's: merge
     // them so a caller ref keeps working.
     const contentRef = useRef<HTMLDivElement | null>(null);
@@ -143,7 +145,7 @@ export const Modal = forwardRef<HTMLDivElement, ModalProps>(
                     type="button"
                     onClick={onClose}
                     className="p-1.5 -mr-1.5 rounded-lg text-neutral-500 hover:text-neutral-800 hover:bg-neutral-100 transition-colors"
-                    aria-label="Close"
+                    aria-label={t('common.close')}
                   >
                     <X aria-hidden="true" className="w-[18px] h-[18px]" />
                   </button>

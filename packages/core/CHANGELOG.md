@@ -4,6 +4,44 @@ The v3 line is published on the `pkg-v3` branch with a `v3.x.y` tag per
 release. The `pkg` branch (0.2.x) is unchanged and is what the other
 consumer repos still follow.
 
+## 3.2.7 (2026-12-24): tools up to date, names for screen readers
+
+No visual change and the same 41 exports. Built with the new tools, the
+package differs from 3.2.6 in one import of the type declarations (`JSX` now
+comes from `react`) and in the lines below.
+
+- The five controls without visible text say their name in the language of
+  the app: the close button of `Modal` and `SidePanel`, the dismiss button of
+  `Alert` and `Toast`, and the `Breadcrumb` navigation. They were fixed in
+  English ("Close", "Dismiss", "Breadcrumb"). New keys `common.close`,
+  `common.dismiss` and `breadcrumb.ariaLabel` in es, en and pt. Without an
+  `I18nProvider` they are in Spanish, like the rest of the kit.
+- `MultiSelect`: the keyboard handler lists the filtered options among its
+  dependencies (the lint warned of it; no visible effect found).
+- `Alert`: the icon of the dismiss button is hidden from screen readers.
+
+Tools and release (nothing of this travels in the package):
+
+- Vite 7, Vitest 5, ESLint 9 (flat config in `packages/core`), typescript-eslint
+  8, vite-plugin-dts 4, wrangler 4.177 and a regenerated lockfile. `pnpm audit`
+  goes from 119 advisories (5 critical, 57 high) to 4 moderate, all in build
+  tools or in the MCP library. What ships (`pnpm audit --prod`) had none in the
+  package before or after.
+- The lint runs again: the old config named a Storybook plugin that left with
+  the Storybook in 3.2.1. First tests of the kit (`tests/`, outside `src/` so
+  they do not travel): accessible names in three languages and the list of
+  exports. New `typecheck` script.
+- CI: actions pinned to a commit, Node 22, and audit, lint, typecheck and test
+  before the build. A pull request to `v3` runs the same checks without
+  secrets. The wrangler that deploys the MCP Worker is the one of the lockfile.
+- A published version is never rewritten: `.github/scripts/publish-pkg.sh`
+  pushes without force and fails if the tag of the version exists with other
+  content. A change of `packages/core/src` without a version bump is an error
+  (it was a warning).
+- `@storybook/mcp` is pinned to 0.2.1 exactly. 0.2.2 already answers
+  differently (a third tool, a shorter component page): changing what agents
+  read is a decision of its own.
+
 ## 3.2.6 (2026-12-04): SQL in `CodeEditor`, with the clauses apart
 
 - `language="sql"` loads Prism's SQL grammar. Before, `sql` was not in the

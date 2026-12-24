@@ -1,6 +1,7 @@
 import { forwardRef, type HTMLAttributes, type ReactNode } from 'react';
 import { ChevronRight, Home } from 'lucide-react';
 import { cn } from '../../utils/cn';
+import { useI18n } from '../../i18n';
 
 export interface BreadcrumbItem {
   /** Display label */
@@ -34,6 +35,7 @@ export const Breadcrumb = forwardRef<HTMLElement, BreadcrumbProps>(
     },
     ref
   ) => {
+    const { t } = useI18n();
     const renderSeparator = () =>
       separator || <ChevronRight className="w-3.5 h-3.5 text-neutral-400 mx-1.5" aria-hidden="true" />;
 
@@ -81,7 +83,7 @@ export const Breadcrumb = forwardRef<HTMLElement, BreadcrumbProps>(
     }
 
     return (
-      <nav ref={ref} aria-label="Breadcrumb" className={className} {...props}>
+      <nav ref={ref} aria-label={t('breadcrumb.ariaLabel')} className={className} {...props}>
         <ol className="flex items-center flex-wrap">
           {displayItems.map((item, index) => {
             const isLast = index === displayItems.length - 1;
