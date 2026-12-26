@@ -48,3 +48,8 @@ jobs:
 
       - name: Build core package
         run: pnpm build:core
+
+      # The package.json the apps install: no scripts, no devDependencies, so
+      # npm has nothing to prepare when it installs the kit as a git dependency.
+      - name: Published manifest
+        run: node .github/scripts/consumer-manifest.mjs packages/core/package.json "$RUNNER_TEMP/package.json"
