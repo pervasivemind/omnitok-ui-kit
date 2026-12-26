@@ -8,9 +8,9 @@
     "deploy": "wrangler deploy"
   },
   "dependencies": {
-    "@storybook/mcp": "^0.2.1"
+    "@storybook/mcp": "0.2.1"
   },
   "devDependencies": {
-    "wrangler": "^4"
+    "wrangler": "^4.177.0"
   }
 }

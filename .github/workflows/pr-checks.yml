@@ -1,0 +1,50 @@
+name: v3 - Pull request checks
+
+# What a change to the kit must pass before it reaches `v3` (a push there
+# publishes the package and deploys the MCP Worker). No secret, no write.
+
+on:
+  pull_request:
+    branches: [v3]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: pr-checks-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  checks:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+
+      - name: Setup pnpm
+        uses: pnpm/action-setup@b906affcce14559ad1aafd4ab0e942779e9f58b1 # v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with:
+          node-version: '22'
+          cache: 'pnpm'
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      # Everything, build tools included. High or critical stops the PR.
+      - name: Audit dependencies
+        run: pnpm audit --audit-level high
+
+      - name: Lint
+        run: pnpm --filter @omnitok/ui lint
+
+      - name: Typecheck
+        run: pnpm --filter @omnitok/ui typecheck
+
+      - name: Test
+        run: pnpm --filter @omnitok/ui test
+
+      - name: Build core package
+        run: pnpm build:core
