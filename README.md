@@ -14,6 +14,29 @@
 
 </div>
 
+## Dos líneas en este repo
+
+Este repo guarda dos líneas del kit que no se mezclan. Estás leyendo la rama `v3`.
+
+| | Línea v3 | Línea 0.2.x |
+|---|---|---|
+| Rama de trabajo | `v3` | `main` |
+| Rama del paquete (la escribe el CI) | `pkg-v3` | `pkg` |
+| Versiones | `3.x`, con etiqueta `v3.x.y` por versión | `0.2.x` |
+| Quién la instala | El monorepo BI (portal, builder y consola) | Los demás repos |
+| Storybook y MCP | https://ui-kit-v3.omnitok.cloud | https://ui-kit.omnitok.cloud |
+| Notas de versión | `packages/core/CHANGELOG.md` de esta rama | |
+
+Reglas de la línea v3:
+
+- Un cambio entra por un pull request contra `v3`, nunca contra `main`. GitHub propone `main` como base y hay que cambiarla a mano.
+- La rama de trabajo se llama `v3-<tema>` y se borra al fusionar. En el repo quedan solo `main`, `pkg`, `v3` y `pkg-v3`. (No puede llamarse `v3/<tema>`: git no admite una rama debajo del nombre de otra.)
+- `v3` nació de `main` el 2026-10-23 y no se fusiona de vuelta: nada de v3 llega a `main` ni a `pkg`.
+- `pkg` y `pkg-v3` no se editan a mano. Fusionar en `v3` un cambio de `packages/core` o de `workers/mcp` publica el paquete en `pkg-v3` y despliega el MCP de v3.
+- Una versión publicada no se reescribe: el CI falla si `packages/core/src` cambia sin subir la versión.
+
+Lo que sigue de este README viene en parte de la línea 0.2.x. Para v3 mandan `DESIGN.md`, el Storybook v3 y el CHANGELOG.
+
 ## ✨ Características
 
 - 🎨 **Design System completo** basado en identidad Omnitok
@@ -45,19 +68,13 @@ Si tu proyecto usa Tailwind CSS, consulta la sección [4. Configurar Tailwind Pr
 
 ```bash
 # SSH
-npm install git+ssh://git@github.com:pervasivemind/omnitok-ui-kit.git#pkg
+npm install git+ssh://git@github.com:pervasivemind/omnitok-ui-kit.git#pkg-v3
 
 # HTTPS
-npm install git+https://github.com/pervasivemind/omnitok-ui-kit.git#pkg
+npm install git+https://github.com/pervasivemind/omnitok-ui-kit.git#pkg-v3
 
 # package.json
-"@omnitok/ui": "git+ssh://git@github.com:pervasivemind/omnitok-ui-kit.git#pkg"
-```
-
-**Para usar componentes drag and drop:**
-
-```bash
-npm install @dnd-kit/core @dnd-kit/sortable @dnd-kit/utilities
+"@omnitok/ui": "git+ssh://git@github.com:pervasivemind/omnitok-ui-kit.git#pkg-v3"
 ```
 
 ## 🚀 Uso Rápido
@@ -362,11 +379,10 @@ omnitok-ui-kit/
 
 Este es un proyecto interno de Omnitok. Para contribuir:
 
-1. Fork el repositorio
-2. Crea una rama con tu feature (`git checkout -b feature/amazing-feature`)
-3. Commit tus cambios (`git commit -m 'Add amazing feature'`)
-4. Push a la rama (`git push origin feature/amazing-feature`)
-5. Abre un Pull Request
+1. Crea una rama desde `v3` con el nombre `v3-<tema>` (`git checkout -b v3-mi-cambio origin/v3`)
+2. Haz tus cambios; `pnpm install` activa el hook que sube la versión cuando cambia `packages/core/src`
+3. Abre un pull request con base `v3` (no `main`) y espera el chequeo `checks`
+4. Al fusionar, borra la rama
 
 ## 📄 Licencia
 
