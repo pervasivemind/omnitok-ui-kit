@@ -1,6 +1,7 @@
 import { forwardRef, type HTMLAttributes, type ReactNode } from 'react';
 import { X } from 'lucide-react';
 import { cn } from '../../utils/cn';
+import { useI18n } from '../../i18n';
 
 export interface SidePanelProps extends Omit<HTMLAttributes<HTMLDivElement>, 'title'> {
   /** Close handler (called by X button; parent removes from rightPanel to close) */
@@ -17,6 +18,7 @@ export interface SidePanelProps extends Omit<HTMLAttributes<HTMLDivElement>, 'ti
 
 export const SidePanel = forwardRef<HTMLDivElement, SidePanelProps>(
   ({ onClose, title, description, children, footer, className, ...props }, ref) => {
+    const { t } = useI18n();
     return (
       <div
         ref={ref}
@@ -38,7 +40,7 @@ export const SidePanel = forwardRef<HTMLDivElement, SidePanelProps>(
             type="button"
             onClick={onClose}
             className="p-1.5 -mr-1.5 rounded-lg text-neutral-500 hover:text-neutral-800 hover:bg-neutral-100 transition-colors flex-shrink-0"
-            aria-label="Close"
+            aria-label={t('common.close')}
           >
             <X aria-hidden="true" className="w-[18px] h-[18px]" />
           </button>

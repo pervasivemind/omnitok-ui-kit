@@ -41,6 +41,11 @@ export const defaultMessages: Record<SupportedLanguage, Record<string, string>> 
     'header.toggleMenu': 'Mostrar u ocultar el menú',
     'header.poweredBy': 'Powered by',
     'layout.closeMenu': 'Cerrar menú',
+
+    // Controls without visible text (Modal, SidePanel, Alert, Toast, Breadcrumb)
+    'common.close': 'Cerrar',
+    'common.dismiss': 'Cerrar aviso',
+    'breadcrumb.ariaLabel': 'Ruta de navegación',
   },
   en: {
     // LoginPage
@@ -81,6 +86,11 @@ export const defaultMessages: Record<SupportedLanguage, Record<string, string>> 
     'header.toggleMenu': 'Show or hide the menu',
     'header.poweredBy': 'Powered by',
     'layout.closeMenu': 'Close menu',
+
+    // Controls without visible text (Modal, SidePanel, Alert, Toast, Breadcrumb)
+    'common.close': 'Close',
+    'common.dismiss': 'Dismiss',
+    'breadcrumb.ariaLabel': 'Breadcrumb',
   },
   pt: {
     // LoginPage
@@ -120,5 +130,10 @@ export const defaultMessages: Record<SupportedLanguage, Record<string, string>> 
     'header.toggleMenu': 'Mostrar ou ocultar o menu',
     'header.poweredBy': 'Powered by',
     'layout.closeMenu': 'Fechar menu',
+
+    // Controls without visible text (Modal, SidePanel, Alert, Toast, Breadcrumb)
+    'common.close': 'Fechar',
+    'common.dismiss': 'Fechar aviso',
+    'breadcrumb.ariaLabel': 'Trilha de navegação',
   },
 };

@@ -1,6 +1,7 @@
 import { forwardRef, type HTMLAttributes, type ReactNode } from 'react';
 import { AlertCircle, CheckCircle, Info, AlertTriangle, X } from 'lucide-react';
 import { cn } from '../../utils/cn';
+import { useI18n } from '../../i18n';
 
 export type AlertVariant = 'info' | 'success' | 'warning' | 'error';
 
@@ -49,6 +50,7 @@ export const Alert = forwardRef<HTMLDivElement, AlertProps>(
     },
     ref
   ) => {
+    const { t } = useI18n();
     const Icon = iconMap[variant];
 
     return (
@@ -77,9 +79,9 @@ export const Alert = forwardRef<HTMLDivElement, AlertProps>(
             type="button"
             onClick={onDismiss}
             className="flex-shrink-0 p-1 rounded hover:bg-black/5 transition-colors"
-            aria-label="Dismiss"
+            aria-label={t('common.dismiss')}
           >
-            <X className="w-4 h-4" />
+            <X aria-hidden="true" className="w-4 h-4" />
           </button>
         )}
       </div>
