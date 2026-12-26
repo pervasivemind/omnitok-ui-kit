@@ -2,6 +2,13 @@
 # Publishes packages/core (package.json, dist, src, README) as a commit of the
 # package branch and tags it v<version>.
 #
+# The package.json that is published has no `scripts` and no
+# `devDependencies`. The apps install the kit as a git dependency, and npm
+# "prepares" a git dependency whose manifest has a build script: it installs
+# every devDependency of the kit inside each app install. With the 3.2.7 tools
+# that install crashed npm 10.8 on Node 20 (the app images) and no app could
+# install the kit. What is published is already built: nothing to prepare.
+#
 # A published version is never rewritten: the apps pin the commit, and a tag
 # that moves would name two different packages. So:
 #   - same content as the branch head: nothing to commit (a re-run, or a push
@@ -21,8 +28,8 @@ main() {
   SOURCE_SHA="${GITHUB_SHA:-$(git rev-parse HEAD)}"
   STAGE="$(mktemp -d)"
 
-  VERSION="$(jq -r .version packages/core/package.json)"
-  if [ -z "$VERSION" ] || [ "$VERSION" = "null" ]; then
+  VERSION="$(node -p "require('./packages/core/package.json').version || ''")"
+  if [ -z "$VERSION" ]; then
     echo "::error::packages/core/package.json has no version"
     exit 1
   fi
@@ -35,7 +42,7 @@ main() {
     fi
   done
 
-  cp packages/core/package.json "$STAGE/"
+  node .github/scripts/consumer-manifest.mjs packages/core/package.json "$STAGE/package.json"
   cp -r packages/core/dist "$STAGE/"
   # The source travels with the package: the monorepo Storybook reads each
   # component's props from it (its manifest refuses dist files).

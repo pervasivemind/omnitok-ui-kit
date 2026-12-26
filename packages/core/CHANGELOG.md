@@ -4,6 +4,25 @@ The v3 line is published on the `pkg-v3` branch with a `v3.x.y` tag per
 release. The `pkg` branch (0.2.x) is unchanged and is what the other
 consumer repos still follow.
 
+## 3.2.8 (2026-12-26): the published package gives npm nothing to prepare
+
+Same components and same build as 3.2.7. Only the published `package.json`
+changes: it no longer carries `scripts` or `devDependencies`.
+
+- **3.2.7 could not be installed by the apps.** npm prepares a git dependency
+  whose manifest has a `build` script: it installs all the devDependencies of
+  the kit inside the install of each app. That has always happened (with 3.2.6
+  every app install also installed Vite, Vitest and ESLint of the kit, to
+  build nothing). With the tools of 3.2.7 that inner install crashes npm 10.8
+  on Node 20, the image the apps build with (`Cannot read properties of null
+  (reading 'edgesOut')`), and `npm ci` fails with "git dep preparation
+  failed". No app moved to 3.2.7.
+- The "tools do not travel in the package" of the 3.2.7 notes was wrong for
+  this reason: they did not travel in `dist`, but npm installed them.
+- `.github/scripts/consumer-manifest.mjs` writes the published manifest and
+  fails if a field an app needs is missing. `publish-pkg.sh` no longer needs
+  `jq`.
+
 ## 3.2.7 (2026-12-24): tools up to date, names for screen readers
 
 No visual change and the same 41 exports. Built with the new tools, the
